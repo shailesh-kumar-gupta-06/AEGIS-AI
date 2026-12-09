@@ -3,6 +3,10 @@
   "outputDirectory": "frontend",
   "rewrites": [
     {
+      "source": "/static/:path*",
+      "destination": "/:path*"
+    },
+    {
       "source": "/health",
       "destination": "https://aegis-ai-backend-2fk8.onrender.com/health"
     },
