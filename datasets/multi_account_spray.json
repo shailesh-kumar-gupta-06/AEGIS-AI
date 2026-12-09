@@ -1,0 +1,9 @@
+[
+  {"event_id": "MA-001", "timestamp": "2026-12-09T04:01:00Z", "source_ip": "203.0.113.150", "destination_ip": "10.0.1.20", "username": "alice.chen", "event_type": "authentication", "action": "sso_login", "status": "failed", "message": "Password spray failure on alice.chen"},
+  {"event_id": "MA-002", "timestamp": "2026-12-09T04:01:12Z", "source_ip": "203.0.113.150", "destination_ip": "10.0.1.20", "username": "bob.patel", "event_type": "authentication", "action": "sso_login", "status": "failed", "message": "Password spray failure on bob.patel"},
+  {"event_id": "MA-003", "timestamp": "2026-12-09T04:01:25Z", "source_ip": "203.0.113.150", "destination_ip": "10.0.1.20", "username": "claire.okafor", "event_type": "authentication", "action": "sso_login", "status": "failed", "message": "Password spray failure on claire.okafor"},
+  {"event_id": "MA-004", "timestamp": "2026-12-09T04:01:38Z", "source_ip": "203.0.113.150", "destination_ip": "10.0.1.20", "username": "david.kim", "event_type": "authentication", "action": "sso_login", "status": "failed", "message": "Password spray failure on david.kim"},
+  {"event_id": "MA-005", "timestamp": "2026-12-09T04:01:51Z", "source_ip": "203.0.113.150", "destination_ip": "10.0.1.20", "username": "elena.novak", "event_type": "authentication", "action": "sso_login", "status": "failed", "message": "Password spray failure on elena.novak"},
+  {"event_id": "MA-006", "timestamp": "2026-12-09T04:02:10Z", "source_ip": "203.0.113.150", "destination_ip": "10.0.1.20", "username": "admin.carter", "event_type": "authorization", "action": "admin_portal_access", "status": "denied", "message": "Unauthorized admin portal probe from 203.0.113.150"},
+  {"event_id": "MA-007", "timestamp": "2026-12-09T04:05:00Z", "source_ip": "192.0.2.20", "destination_ip": "10.0.1.40", "username": "svc.backup", "event_type": "service_auth", "action": "api_key_auth", "status": "success", "message": "Nightly backup job authenticated"}
+]

@@ -1,0 +1,11 @@
+event_id,timestamp,source_ip,destination_ip,username,event_type,action,status,message
+NORM-001,2026-12-09T08:00:12Z,192.0.2.10,10.0.1.20,alice.chen,authentication,login,success,SSO login verified via hardware MFA
+NORM-002,2026-12-09T08:04:33Z,192.0.2.11,10.0.1.20,bob.patel,authentication,login,success,SSH key authentication accepted
+NORM-003,2026-12-09T08:11:05Z,192.0.2.12,10.0.1.25,claire.okafor,authentication,login,success,VPN session established
+NORM-004,2026-12-09T08:15:40Z,192.0.2.10,10.0.1.30,alice.chen,session,token_refresh,success,Routine OAuth token refresh
+NORM-005,2026-12-09T08:22:18Z,192.0.2.14,10.0.1.20,david.kim,authentication,login,failed,Single typo on password entry
+NORM-006,2026-12-09T08:22:34Z,192.0.2.14,10.0.1.20,david.kim,authentication,login,success,Successful login after single retry
+NORM-007,2026-12-09T08:30:00Z,192.0.2.20,10.0.1.40,svc.backup,service_auth,api_key_auth,success,Scheduled backup job authenticated
+NORM-008,2026-12-09T08:45:19Z,192.0.2.15,10.0.1.20,elena.novak,authentication,login,success,Standard workstation sign-in
+NORM-009,2026-12-09T09:00:05Z,192.0.2.11,10.0.1.20,bob.patel,session,logout,success,User terminated SSH session cleanly
+NORM-010,2026-12-09T09:10:44Z,192.0.2.12,10.0.1.25,claire.okafor,authentication,mfa_verify,success,MFA challenge passed

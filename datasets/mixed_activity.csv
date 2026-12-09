@@ -1,0 +1,14 @@
+event_id,timestamp,source_ip,destination_ip,username,event_type,action,status,message
+MIX-001,2026-12-09T10:00:00Z,192.0.2.10,10.0.1.20,alice.chen,authentication,login,success,Standard morning SSO login
+MIX-002,2026-12-09T10:02:10Z,192.0.2.12,10.0.1.25,claire.okafor,authentication,vpn_login,success,Corporate VPN connected
+MIX-003,2026-12-09T10:04:00Z,198.51.100.42,10.0.1.10,svc.backup,authentication,ssh_login,failed,Failed SSH login attempt on service account
+MIX-004,2026-12-09T10:04:06Z,198.51.100.42,10.0.1.10,svc.backup,authentication,ssh_login,failed,Failed SSH login attempt on service account
+MIX-005,2026-12-09T10:04:12Z,198.51.100.42,10.0.1.10,svc.backup,authentication,ssh_login,failed,Failed SSH login attempt on service account
+MIX-006,2026-12-09T10:04:18Z,198.51.100.42,10.0.1.10,svc.backup,authentication,ssh_login,failed,Failed SSH login attempt on service account
+MIX-007,2026-12-09T10:04:24Z,198.51.100.42,10.0.1.10,svc.backup,authentication,ssh_login,success,SSH login succeeded after four failed attempts
+MIX-008,2026-12-09T10:05:10Z,198.51.100.42,10.0.1.10,svc.backup,authorization,sudo_exec,denied,Unauthorized sudo escalation attempt denied
+MIX-009,2026-12-09T10:08:00Z,192.0.2.15,10.0.1.20,elena.novak,authentication,login,success,Routine sign-in from office subnet
+MIX-010,2026-12-09T10:12:30Z,203.0.113.99,10.0.1.20,david.kim,authentication,login,failed,Invalid password
+MIX-011,2026-12-09T10:12:45Z,203.0.113.99,10.0.1.20,bob.patel,authentication,login,failed,Invalid password
+MIX-012,2026-12-09T10:13:00Z,203.0.113.99,10.0.1.20,alice.chen,authentication,login,failed,Invalid password
+MIX-013,2026-12-09T10:15:00Z,192.0.2.10,10.0.1.30,alice.chen,session,token_refresh,success,Routine token refresh

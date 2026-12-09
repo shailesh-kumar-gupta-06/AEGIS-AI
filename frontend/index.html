@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AEGIS AI — Security Operations Command Center</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main workspace</a>
+
+  <div id="mobile-backdrop" class="mobile-backdrop hidden" aria-hidden="true"></div>
+
+  <div id="app-shell" class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L4 5.5v6.5c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V5.5L12 2z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">AEGIS AI</span>
+            <span class="brand-tagline">Detect. Investigate. Verify. Respond.</span>
+          </div>
+        </div>
+        <button
+          id="sidebar-collapse-btn"
+          type="button"
+          class="icon-btn desktop-only"
+          aria-label="Toggle sidebar navigation"
+          aria-expanded="true"
+          title="Collapse sidebar"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <button
+          id="mobile-close-btn"
+          type="button"
+          class="icon-btn mobile-only"
+          aria-label="Close navigation menu"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Command center views">
+        <button type="button" class="nav-item active" data-view="overview" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          <span class="nav-label">Overview</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="investigate">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M21 21l-4.35-4.35M11 8v6M8 11h6" />
+          </svg>
+          <span class="nav-label">New Investigation</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="agent">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 12h4l3-7 4 14 3-7h2" />
+          </svg>
+          <span class="nav-label">Agent Activity</span>
+          <span id="nav-badge-tools" class="nav-badge hidden">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="incidents">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 9v4M12 17h.01" />
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          </svg>
+          <span class="nav-label">Incidents &amp; Evidence</span>
+          <span id="nav-badge-incidents" class="nav-badge hidden">0</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="response">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+          </svg>
+          <span class="nav-label">Response &amp; Review</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="reports">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M8 13h8M8 17h6" />
+          </svg>
+          <span class="nav-label">Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-guardrail">
+          <span class="guardrail-title">Read-Only Agent Mode</span>
+          <span class="guardrail-desc">No automated containment or firewall edits without analyst approval.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="workspace">
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            class="icon-btn mobile-only"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+          <div class="topbar-title-group">
+            <span id="topbar-view-title" class="topbar-title">Security Command Center</span>
+            <span id="topbar-inv-meta" class="topbar-meta">No active investigation</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="investigation-state-pill" class="state-pill state-waiting" role="status" aria-live="polite">
+            Waiting
+          </span>
+          <span id="gemini-status-pill" class="status-pill status-neutral" role="status" aria-live="polite">
+            Checking engine...
+          </span>
+          <button id="topbar-new-inv-btn" type="button" class="btn btn-primary btn-sm">
+            New Investigation
+          </button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+        <div id="alert-banner" class="alert-banner hidden" role="alert" aria-live="assertive"></div>
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview" class="view-section active" aria-labelledby="overview-heading">
+          <div class="hero-panel">
+            <div class="hero-copy">
+              <span class="eyebrow">Autonomous SOC Intelligence</span>
+              <h1 id="overview-heading">Security Command Center</h1>
+              <p class="hero-desc">
+                AEGIS AI autonomously analyzes security logs using Google Gemini function calling:
+                it selects read-only detection, correlation, IP profiling, risk scoring, and semantic
+                evidence verification tools, then prepares human-reviewed response recommendations.
+              </p>
+              <div class="hero-actions">
+                <button id="hero-new-inv-btn" type="button" class="btn btn-primary">
+                  Start New Investigation
+                </button>
+                <button id="hero-view-agent-btn" type="button" class="btn btn-secondary">
+                  Inspect Agent Activity
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-workflow-card" aria-label="Investigation workflow stages">
+              <h2 class="card-heading-sm">Investigation Pipeline</h2>
+              <ol class="mini-pipeline">
+                <li><strong>1. Select Data</strong> — Upload CSV/JSON/Log or pick a demo scenario</li>
+                <li><strong>2. Preview</strong> — Inspect normalized UTC events safely</li>
+                <li><strong>3. Investigate</strong> — Gemini dynamically chooses read-only tools</li>
+                <li><strong>4. Verify Evidence</strong> — Every claim checked against real event IDs</li>
+                <li><strong>5. Review &amp; Export</strong> — Analyst sign-off and JSON/Print report</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Compact KPI Strip -->
+          <section class="kpi-grid" aria-label="Investigation summary metrics">
+            <article class="kpi-card">
+              <span class="kpi-label">Logs Analyzed</span>
+              <strong id="kpi-logs" class="kpi-value">--</strong>
+              <span id="kpi-dataset-name" class="kpi-sub">Select a dataset to begin</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Verified Threats</span>
+              <strong id="kpi-threats" class="kpi-value">--</strong>
+              <span id="kpi-obs-split" class="kpi-sub">Confirmed vs. suspected findings</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Overall Risk &amp; Severity</span>
+              <strong id="kpi-risk" class="kpi-value">--</strong>
+              <span id="kpi-severity" class="kpi-sub">Evidence-weighted 0–100</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Agent &amp; Timing</span>
+              <strong id="kpi-tool-count" class="kpi-value">0 calls</strong>
+              <span id="kpi-duration" class="kpi-sub">Duration: --</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Human Review</span>
+              <strong id="kpi-review" class="kpi-value">Pending</strong>
+              <span id="kpi-model-sub" class="kpi-sub">Model: --</span>
+            </article>
+          </section>
+
+          <!-- Empty State (shown BEFORE an investigation finishes) -->
+          <section id="overview-empty-state" class="panel empty-onboarding" aria-label="Getting started">
+            <div class="empty-onboarding-header">
+              <div>
+                <h2>Ready to Investigate</h2>
+                <p class="panel-subtitle">
+                  No investigation results yet. Launch one of the synthetic demonstration scenarios below
+                  or upload your own sanitized security logs.
+                </p>
+              </div>
+              <span class="badge badge-neutral">Synthetic Demo Scenarios</span>
+            </div>
+            <div id="demo-scenarios-grid" class="scenarios-grid" aria-live="polite">
+              <p class="muted">Loading demonstration scenarios...</p>
+            </div>
+          </section>
+
+          <!-- Analytics Section (shown ONLY after an investigation produces a report) -->
+          <section id="overview-analytics" class="analytics-wrap hidden" aria-label="Security analytics">
+            <div class="analytics-grid">
+              <article class="panel">
+                <div class="panel-header-compact">
+                  <div>
+                    <h2>Overall Risk Score</h2>
+                    <p class="panel-meta">Deterministic 0–100 score grounded in verified findings</p>
+                  </div>
+                  <span id="risk-gauge-badge" class="badge badge-neutral">--</span>
+                </div>
+                <div class="chart-wrap chart-wrap-sm">
+                  <canvas id="risk-chart" width="380" height="190" aria-describedby="risk-chart-summary"></canvas>
+                </div>
+                <p id="risk-chart-summary" class="chart-sr-summary"></p>
+              </article>
+
+              <article class="panel">
+                <div class="panel-header-compact">
+                  <div>
+                    <h2>Severity Distribution</h2>
+                    <p class="panel-meta">Verified incidents across Critical, High, Medium, and Low</p>
+                  </div>
+                </div>
+                <div class="chart-wrap chart-wrap-sm">
+                  <canvas id="severity-chart" width="420" height="190" aria-describedby="severity-chart-summary"></canvas>
+                </div>
+                <p id="severity-chart-summary" class="chart-sr-summary"></p>
+              </article>
+            </div>
+
+            <article class="panel">
+              <div class="panel-header-compact">
+                <div>
+                  <h2>Security Event Activity Timeline</h2>
+                  <p class="panel-meta">Chronological event volume comparing normal vs. failed/denied activity</p>
+                </div>
+                <span id="timeline-span-badge" class="mono-badge">--</span>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="activity-chart" width="840" height="240" aria-describedby="activity-chart-summary"></canvas>
+              </div>
+              <p id="activity-chart-summary" class="chart-sr-summary"></p>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header-compact">
+                <div>
+                  <h2>Executive Summary &amp; Observed Entities</h2>
+                  <p class="panel-meta">Confirmed vs. suspected attribution strictly within uploaded logs</p>
+                </div>
+                <span id="model-badge" class="mono-badge">Model: --</span>
+              </div>
+              <p id="executive-summary" class="summary-text"></p>
+              <div class="entity-summary-row">
+                <div>
+                  <h3 class="mini-heading">Relevant Source IPs</h3>
+                  <div id="relevant-ips-list" class="chip-list"></div>
+                </div>
+                <div>
+                  <h3 class="mini-heading">Affected Accounts</h3>
+                  <div id="affected-accounts-list" class="chip-list"></div>
+                </div>
+              </div>
+              <div class="limitations-box">
+                <h3 class="mini-heading">Investigation Scope &amp; Limitations</h3>
+                <ul id="limitations-list" class="bullet-list"></ul>
+              </div>
+            </article>
+          </section>
+        </section>
+
+        <!-- VIEW 2: NEW INVESTIGATION -->
+        <section id="view-investigate" class="view-section hidden" aria-labelledby="investigate-heading">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h1 id="investigate-heading" class="view-title">New Investigation</h1>
+                <p class="panel-subtitle">Follow the guided workflow to ingest, preview, and autonomously investigate security logs.</p>
+              </div>
+            </div>
+
+            <!-- Interactive Workflow Stepper -->
+            <ol id="workflow-stepper" class="workflow-stepper" aria-label="Investigation workflow progress">
+              <li class="step-item active" data-step="1"><span class="step-num">1</span><span>Select Data</span></li>
+              <li class="step-item" data-step="2"><span class="step-num">2</span><span>Preview</span></li>
+              <li class="step-item" data-step="3"><span class="step-num">3</span><span>Investigate</span></li>
+              <li class="step-item" data-step="4"><span class="step-num">4</span><span>Verify Evidence</span></li>
+              <li class="step-item" data-step="5"><span class="step-num">5</span><span>Review</span></li>
+              <li class="step-item" data-step="6"><span class="step-num">6</span><span>Export</span></li>
+            </ol>
+
+            <div class="notice-banner" role="note">
+              <strong>Data Handling Notice:</strong> Uploaded log files are parsed as untrusted forensic data and never executed.
+              Sensitive credentials (passwords, JWTs, API keys) are redacted automatically before bounded summaries are sent to
+              Google Gemini. <strong>Use synthetic or sanitized logs for public demonstrations.</strong>
+            </div>
+
+            <div class="intake-grid">
+              <div class="intake-card">
+                <div class="intake-card-head">
+                  <h2>Upload Security Log File</h2>
+                  <span class="mono-badge">CSV • JSON • LOG/TXT</span>
+                </div>
+                <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload security log file by clicking or dragging and dropping">
+                  <input id="file-input" type="file" accept=".csv,.json,.log,.txt" class="sr-only" />
+                  <p class="dropzone-primary">Drop a <code>.csv</code>, <code>.json</code>, <code>.log</code>, or <code>.txt</code> file here, or <span class="accent-link">browse files</span></p>
+                  <p id="selected-file-label" class="dropzone-meta">Maximum file size: 2 MB UTF-8 (up to 5,000 normalized events).</p>
+                </div>
+                <p id="upload-validation-msg" class="validation-msg hidden" role="status"></p>
+                <div class="intake-controls">
+                  <button id="investigate-upload-btn" type="button" class="btn btn-primary" disabled>
+                    Start Upload Investigation
+                  </button>
+                </div>
+              </div>
+
+              <div class="intake-card">
+                <div class="intake-card-head">
+                  <h2>Select Synthetic Scenario</h2>
+                  <span class="mono-badge">Built-in Datasets</span>
+                </div>
+                <label for="sample-select" class="field-label">SOC Demonstration Scenario</label>
+                <select id="sample-select" class="select-input">
+                  <option value="">Loading demonstration datasets...</option>
+                </select>
+                <p id="sample-description" class="sample-desc">Select a scenario to preview its normalized entries or run an autonomous investigation.</p>
+                <div class="intake-controls">
+                  <button id="preview-sample-btn" type="button" class="btn btn-secondary" disabled>Preview Logs</button>
+                  <button id="investigate-sample-btn" type="button" class="btn btn-primary" disabled>
+                    Start Investigation
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="progress-bar-wrap" class="progress-wrap hidden" role="status" aria-live="polite">
+              <div class="progress-row">
+                <span id="progress-spinner" class="spinner" aria-hidden="true"></span>
+                <span id="progress-text">Preparing investigation...</span>
+                <span id="investigation-id-badge" class="mono-badge"></span>
+                <button id="goto-agent-btn" type="button" class="btn btn-ghost">View Live Agent Flow</button>
+              </div>
+            </div>
+
+            <div id="preview-panel" class="preview-panel hidden" aria-live="polite">
+              <div class="preview-header">
+                <h2 id="preview-title">Dataset Preview</h2>
+                <button id="close-preview-btn" type="button" class="btn btn-ghost">Close Preview</button>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Event ID</th>
+                      <th>Timestamp (UTC)</th>
+                      <th>Source IP</th>
+                      <th>Account</th>
+                      <th>Type / Action</th>
+                      <th>Status</th>
+                      <th>Message</th>
+                    </tr>
+                  </thead>
+                  <tbody id="preview-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: AGENT ACTIVITY -->
+        <section id="view-agent" class="view-section hidden" aria-labelledby="agent-heading">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h1 id="agent-heading" class="view-title">Autonomous Agent Activity</h1>
+                <p class="panel-subtitle">
+                  Live record of actual read-only investigation tools selected and executed by Gemini.
+                  Private model chain-of-thought is never exposed.
+                </p>
+              </div>
+              <div class="agent-meta-pills">
+                <span id="agent-status-badge" class="state-pill state-waiting">Waiting</span>
+                <span id="agent-duration-badge" class="mono-badge">Elapsed: --</span>
+              </div>
+            </div>
+
+            <div id="agent-live-banner" class="agent-status-bar">
+              <span id="agent-progress-text">No investigation started yet. Select or upload logs in New Investigation.</span>
+            </div>
+
+            <h2 class="section-subheading">Dynamic Investigation Flow</h2>
+            <div id="agent-flow-diagram" class="flow-diagram" aria-label="Dynamic tool execution flow">
+              <p class="empty-hint">Tool flow nodes will appear here in real time as Gemini selects and executes investigation tools.</p>
+            </div>
+
+            <h2 class="section-subheading">Actual Tool Execution Timeline</h2>
+            <ol id="tool-timeline" class="timeline-list">
+              <li class="empty-hint">No tool calls recorded yet.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- VIEW 4: INCIDENTS & EVIDENCE -->
+        <section id="view-incidents" class="view-section hidden" aria-labelledby="incidents-heading">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h1 id="incidents-heading" class="view-title">Incidents &amp; Evidence</h1>
+                <p class="panel-subtitle">Verified security findings separated strictly into confirmed observations and suspected threats.</p>
+              </div>
+            </div>
+
+            <div class="filter-bar" role="region" aria-label="Filter incidents">
+              <div class="filter-group">
+                <label for="filter-severity" class="field-label">Severity</label>
+                <select id="filter-severity" class="select-input">
+                  <option value="all">All Severities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label for="filter-classification" class="field-label">Classification &amp; Verification</label>
+                <select id="filter-classification" class="select-input">
+                  <option value="all">All Classifications</option>
+                  <option value="confirmed">Confirmed Only</option>
+                  <option value="suspected">Suspected Only</option>
+                  <option value="verified">Fully Verified</option>
+                  <option value="partially_verified">Partially Verified</option>
+                </select>
+              </div>
+              <div class="filter-summary">
+                <span id="incidents-count-label" class="mono-badge">0 incident(s) shown</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="incidents-evidence-grid">
+            <article class="panel">
+              <div class="panel-header-compact">
+                <h2>Detected Incidents</h2>
+                <span class="panel-meta">Click any supporting Event ID to inspect raw records</span>
+              </div>
+              <div id="incidents-container" class="incidents-list">
+                <p class="empty-hint">Run an investigation to view detected incidents.</p>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header-compact">
+                <div>
+                  <h2>Evidence Inspection Panel</h2>
+                  <p class="panel-meta">Untrusted log records rendered safely as plain text with original IDs preserved</p>
+                </div>
+              </div>
+              <div id="evidence-panel" class="evidence-panel">
+                <p class="empty-hint">Select an incident or Event ID button to inspect supporting log records.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 5: RESPONSE & REVIEW -->
+        <section id="view-response" class="view-section hidden" aria-labelledby="response-heading">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h1 id="response-heading" class="view-title">Response Recommendations &amp; Human Review</h1>
+                <p class="panel-subtitle">
+                  AEGIS AI provides advisory containment and verification recommendations only.
+                  It never executes firewall rules, account lockouts, or shell commands autonomously.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div id="response-empty-state" class="panel">
+            <p class="empty-hint">
+              Human review and response recommendations become available once an investigation produces a reviewable report.
+            </p>
+          </div>
+
+          <div id="response-active-grid" class="response-grid hidden">
+            <article class="panel">
+              <div class="panel-header-compact">
+                <h2>Recommended Response Actions</h2>
+                <span class="badge badge-warning">Advisory Only — Human Approval Required</span>
+              </div>
+              <div id="actions-container" class="actions-list"></div>
+            </article>
+
+            <article id="review-panel" class="panel">
+              <div class="panel-header-compact">
+                <h2>Analyst Human Review Gate</h2>
+                <span id="review-badge" class="badge badge-neutral">pending_review</span>
+              </div>
+              <div id="review-current-meta" class="review-meta-box hidden"></div>
+              <form id="review-form" class="review-form">
+                <label for="reviewer-name" class="field-label">Analyst Name</label>
+                <input id="reviewer-name" type="text" class="text-input" placeholder="e.g. Alex Rivera (SOC Tier 2)" maxlength="80" required />
+
+                <label for="review-decision" class="field-label">Review Decision</label>
+                <select id="review-decision" class="select-input">
+                  <option value="approved">Approve Findings &amp; Response Plan</option>
+                  <option value="needs_followup">Needs Follow-up Verification</option>
+                  <option value="rejected">Reject / False Positive</option>
+                </select>
+
+                <label for="review-notes" class="field-label">Analyst Notes</label>
+                <textarea id="review-notes" class="textarea-input" rows="4" maxlength="1000" placeholder="Document verification steps, ticket ID, or containment approval..."></textarea>
+
+                <button id="submit-review-btn" type="submit" class="btn btn-primary" disabled>
+                  Record Human Review
+                </button>
+                <p id="review-feedback" class="review-feedback" role="status" aria-live="polite"></p>
+              </form>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 6: REPORTS -->
+        <section id="view-reports" class="view-section hidden" aria-labelledby="reports-heading">
+          <div class="panel no-print">
+            <div class="panel-header">
+              <div>
+                <h1 id="reports-heading" class="view-title">Investigation Report &amp; Export</h1>
+                <p class="panel-subtitle">Export structured JSON evidence reports or print an executive summary.</p>
+              </div>
+              <div class="header-actions">
+                <button id="print-report-btn" type="button" class="btn btn-secondary" disabled>
+                  Print / Save PDF
+                </button>
+                <button id="download-report-btn" type="button" class="btn btn-primary" disabled>
+                  Download JSON Report
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="report-empty-state" class="panel">
+            <p class="empty-hint">Complete an investigation to generate a downloadable JSON and print-ready incident report.</p>
+          </div>
+
+          <article id="printable-report" class="panel report-sheet hidden" aria-label="Printable incident report">
+            <header class="report-sheet-header">
+              <div>
+                <span class="eyebrow">AEGIS AI Incident Investigation Report</span>
+                <h2 id="rep-title">Investigation Report</h2>
+              </div>
+              <div id="rep-meta-grid" class="report-meta-grid"></div>
+            </header>
+
+            <section class="report-block">
+              <h3>Executive Summary</h3>
+              <p id="rep-exec-summary" class="summary-text"></p>
+            </section>
+
+            <section class="report-block">
+              <h3>Verified Incidents</h3>
+              <div id="rep-incidents-list" class="report-sublist"></div>
+            </section>
+
+            <section class="report-block">
+              <h3>Recommended Actions (Human Review Required)</h3>
+              <div id="rep-actions-list" class="report-sublist"></div>
+            </section>
+
+            <section class="report-block">
+              <h3>Autonomous Tool Audit Trail</h3>
+              <ol id="rep-tools-list" class="bullet-list"></ol>
+            </section>
+
+            <section class="report-block">
+              <h3>Scope &amp; Limitations</h3>
+              <ul id="rep-limitations-list" class="bullet-list"></ul>
+            </section>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
