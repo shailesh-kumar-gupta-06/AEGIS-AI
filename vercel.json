@@ -1,0 +1,14 @@
+{
+  "framework": null,
+  "outputDirectory": "frontend",
+  "rewrites": [
+    {
+      "source": "/health",
+      "destination": "https://aegis-ai-backend-2fk8.onrender.com/health"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "https://aegis-ai-backend-2fk8.onrender.com/api/:path*"
+    }
+  ]
+}
