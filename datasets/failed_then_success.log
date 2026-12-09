@@ -1,0 +1,8 @@
+# AEGIS AI Documented Plain-Text Log Format
+# <ISO8601_TIMESTAMP> id=<EVENT_ID> type=<TYPE> src=<IP> dst=<IP> user=<USER> action=<ACTION> status=<STATUS> msg="<MESSAGE>"
+2026-12-09T03:40:01Z id=FTS-001 type=authentication src=203.0.113.88 dst=10.0.1.20 user=bob.patel action=web_login status=failed msg="Invalid credentials supplied"
+2026-12-09T03:40:19Z id=FTS-002 type=authentication src=203.0.113.88 dst=10.0.1.20 user=bob.patel action=web_login status=failed msg="Invalid credentials supplied"
+2026-12-09T03:40:42Z id=FTS-003 type=authentication src=203.0.113.88 dst=10.0.1.20 user=bob.patel action=web_login status=failed msg="Invalid credentials supplied"
+2026-12-09T03:41:05Z id=FTS-004 type=authentication src=203.0.113.88 dst=10.0.1.20 user=bob.patel action=web_login status=failed msg="Invalid credentials supplied"
+2026-12-09T03:41:39Z id=FTS-005 type=authentication src=203.0.113.88 dst=10.0.1.20 user=bob.patel action=web_login status=success msg="User bob.patel authenticated after prior failures"
+2026-12-09T03:45:10Z id=FTS-006 type=authentication src=192.0.2.12 dst=10.0.1.25 user=claire.okafor action=vpn_login status=success msg="Routine VPN connection"
