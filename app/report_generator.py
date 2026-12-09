@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import math
 from typing import Any
 
 from app.schemas import (
@@ -17,6 +18,10 @@ from app.security import sanitize_text
 from app.tools import LogDatasetIndex, score_to_severity, verify_claim_semantics
 
 VALID_SEVERITIES: set[str] = {"Low", "Medium", "High", "Critical"}
+
+
+def _safe_list(value: Any) -> list:
+    return value if isinstance(value, list) else []
 
 
 def _normalize_severity(raw: Any, fallback_score: int = 0) -> SeverityLevel:
@@ -40,11 +45,11 @@ def build_final_report(
     budget_exhausted: bool = False,
 ) -> InvestigationReport:
     """Construct a policy-compliant, evidence-verified InvestigationReport."""
-    raw_incidents = agent_payload.get("incidents") or []
+    raw_incidents = _safe_list(agent_payload.get("incidents"))
     verified_incidents: list[DetectedIncident] = []
     limitations: list[str] = [
         sanitize_text(str(item), 300)
-        for item in (agent_payload.get("investigation_limitations") or [])
+        for item in (_safe_list(agent_payload.get("investigation_limitations")))
         if str(item).strip()
     ]
 
@@ -57,17 +62,18 @@ def build_final_report(
 
         try:
             risk_score = max(0, min(100, int(raw_inc.get("risk_score", 40))))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             risk_score = 40
 
         severity = _normalize_severity(raw_inc.get("severity"), risk_score)
         try:
-            confidence = max(0.0, min(1.0, float(raw_inc.get("confidence", 0.75))))
-        except (TypeError, ValueError):
+            confidence = float(raw_inc.get("confidence", 0.75))
+            confidence = max(0.0, min(1.0, confidence)) if math.isfinite(confidence) else 0.0
+        except (TypeError, ValueError, OverflowError):
             confidence = 0.75
 
         raw_obs_type = str(raw_inc.get("observation_type") or "suspected").strip().lower()
-        raw_ids = [str(eid).strip() for eid in (raw_inc.get("supporting_event_ids") or []) if str(eid).strip()]
+        raw_ids = [str(eid).strip() for eid in (_safe_list(raw_inc.get("supporting_event_ids"))) if str(eid).strip()]
 
         verification = verify_claim_semantics(
             title=title,
@@ -102,7 +108,7 @@ def build_final_report(
 
         ev_descs = [
             sanitize_text(str(d), 300)
-            for d in (raw_inc.get("evidence_descriptions") or [])
+            for d in (_safe_list(raw_inc.get("evidence_descriptions")))
             if str(d).strip()
         ]
         if not ev_descs:
@@ -134,25 +140,40 @@ def build_final_report(
 
     try:
         overall_score = max(0, min(100, int(agent_payload.get("overall_risk_score", 0))))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         overall_score = max((inc.risk_score for inc in verified_incidents), default=0)
 
-    if verified_incidents and overall_score == 0:
-        overall_score = max(inc.risk_score for inc in verified_incidents)
+    if verified_incidents:
+        overall_score = max(
+            overall_score,
+            max(inc.risk_score for inc in verified_incidents),
+        )
     if not verified_incidents:
         overall_score = min(overall_score, 20)
 
     overall_severity = score_to_severity(overall_score)
 
-    raw_actions = agent_payload.get("recommended_actions") or []
+    raw_actions = _safe_list(agent_payload.get("recommended_actions"))
     actions: list[RecommendedAction] = []
+    verified_entities = {
+        sanitize_text(entity, 80)
+        for incident in verified_incidents
+        for entity in (
+            incident.affected_accounts
+            + incident.relevant_ips
+        )
+    }
     for idx, act in enumerate(raw_actions, start=1):
         if not isinstance(act, dict):
             continue
         title = sanitize_text(str(act.get("title") or f"Review Finding {idx}"), 120)
         desc = sanitize_text(str(act.get("description") or "Conduct analyst verification before remediation."), 400)
         priority = _normalize_severity(act.get("priority"), overall_score)
-        targets = [sanitize_text(str(t), 80) for t in (act.get("target_entities") or []) if str(t).strip()]
+        targets = [sanitize_text(str(t), 80) for t in (_safe_list(act.get("target_entities"))) if str(t).strip()]
+        targets = list(dict.fromkeys(
+            target for target in targets
+            if target in verified_entities
+        ))
         actions.append(
             RecommendedAction(
                 action_id=f"ACT-{idx:03d}",
@@ -189,7 +210,7 @@ def build_final_report(
 
     standard_limitations = [
         "Analysis is scoped strictly to the uploaded log dataset; external threat intelligence, geo-IP, and endpoint telemetry are not queried.",
-        "AEGIS AI operates in read-only mode and never executes automated blocking, firewall changes, or account lockouts without human approval.",
+        "AEGIS AI operates in read-only mode. It recommends but does not execute automated blocking, firewall changes, or account lockouts.",
     ]
     if budget_exhausted:
         standard_limitations.append("Investigation reached the configured tool-call budget limit before finishing additional queries.")
@@ -200,13 +221,33 @@ def build_final_report(
 
     merged_limitations = list(dict.fromkeys([*limitations, *standard_limitations]))
 
-    exec_summary = sanitize_text(
-        str(
-            agent_payload.get("executive_summary")
-            or f"Analyzed {len(index.events)} log event(s) from '{dataset_name}' and identified {len(verified_incidents)} verified incident(s)."
-        ),
-        1200,
+    confirmed_count = sum(
+        inc.observation_type == "confirmed"
+        for inc in verified_incidents
     )
+    suspected_count = len(verified_incidents) - confirmed_count
+
+    exec_summary = (
+        f"Analyzed {len(index.events)} log events. "
+        f"Identified {len(verified_incidents)} evidence-supported findings: "
+        f"{confirmed_count} confirmed observations and "
+        f"{suspected_count} suspected threats. "
+        f"Overall assessed risk: {overall_score}/100 "
+        f"({overall_severity}). "
+    )
+
+    if not verified_incidents:
+        exec_summary += "No incidents were verified from the available evidence. "
+    else:
+        exec_summary += (
+            f"Supporting evidence includes {len(all_event_ids)} events, "
+            f"{len(all_accounts)} accounts and {len(all_ips)} IP addresses. "
+        )
+
+    if budget_exhausted:
+        exec_summary += "Investigation incomplete: execution budget reached. "
+
+    exec_summary += "Human review is required before response actions."
 
     return InvestigationReport(
         investigation_id=investigation_id,

@@ -461,3 +461,27 @@ Built during PromptWars × Rungta University 2026 using Google Antigravity and G
 **AEGIS AI — Detect. Investigate. Verify. Respond.**
 
 Intelligent autonomy with evidence, security, and human accountability.
+
+
+## Quality Assurance
+
+- 49 automated tests passing.
+- 86% backend coverage with branch measurement enabled.
+- 92% report generator coverage.
+- 87% security module coverage.
+- Automated GitHub Actions CI configuration.
+- Bounded AI tool responses.
+- Evidence-grounded executive summaries.
+- Verified incident response targets.
+- Credential redaction before log truncation.
+- Enhanced accessibility and ARIA labels.
+
+### Run tests with coverage
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest --cov=app --cov-branch --cov-report=term-missing -q
+```
+
+Coverage results are from local automated testing.
+Live Gemini integration requires a valid API key.

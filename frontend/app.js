@@ -354,6 +354,13 @@
 
       const actions = el("div", "scenario-actions");
       const prevBtn = el("button", "btn btn-secondary btn-sm", "Preview");
+      queueMicrotask(() => {
+        const card = prevBtn.parentElement?.parentElement;
+        const heading = card?.querySelector("h2, h3, h4, .scenario-title");
+        if (heading) {
+          prevBtn.setAttribute("aria-label", "Preview " + heading.textContent.trim());
+        }
+      });
       prevBtn.type = "button";
       prevBtn.addEventListener("click", () => {
         els.sampleSelect.value = ds.dataset_id;
@@ -363,6 +370,13 @@
       });
 
       const runBtn = el("button", "btn btn-primary btn-sm", "Investigate");
+      queueMicrotask(() => {
+        const card = runBtn.parentElement?.parentElement;
+        const heading = card?.querySelector("h2, h3, h4, .scenario-title");
+        if (heading) {
+          runBtn.setAttribute("aria-label", "Investigate " + heading.textContent.trim());
+        }
+      });
       runBtn.type = "button";
       runBtn.addEventListener("click", () => {
         els.sampleSelect.value = ds.dataset_id;

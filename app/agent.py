@@ -131,19 +131,80 @@ def _compact_preview(result: dict[str, Any]) -> dict[str, Any]:
     return preview
 
 
-def _bound_tool_response(result: dict[str, Any], max_chars: int = 12000) -> dict[str, Any]:
-    """Ensure structured tool results sent back to Gemini remain bounded in serialized size."""
-    encoded = json.dumps(result, separators=(",", ":"))
-    if len(encoded) <= max_chars:
+def _bound_tool_response(
+    result: dict[str, Any],
+    max_chars: int = 12000,
+) -> dict[str, Any]:
+    """Bound serialized tool output while preserving structured evidence."""
+
+    def size(value: Any) -> int:
+        return len(json.dumps(
+            value,
+            separators=(",", ":"),
+            ensure_ascii=True,
+        ))
+
+    if max_chars < size({"_truncated": True}):
+        raise ValueError("Tool response limit is too small.")
+
+    if size(result) <= max_chars:
         return result
-    bounded: dict[str, Any] = {}
-    for key, val in result.items():
-        if isinstance(val, list):
-            bounded[key] = val[:10]
-        else:
-            bounded[key] = val
+
+    def compact(value: Any, depth: int = 0) -> Any:
+        if depth >= 8:
+            return "[truncated]"
+
+        if isinstance(value, dict):
+            return {
+                key: compact(item, depth + 1)
+                for key, item in list(value.items())[:40]
+            }
+
+        if isinstance(value, list):
+            return [
+                compact(item, depth + 1)
+                for item in value[:10]
+            ]
+
+        if isinstance(value, str):
+            return value[:500]
+
+        return value
+
+    bounded = compact(result)
     bounded["_truncated"] = True
-    return bounded
+
+    if size(bounded) <= max_chars:
+        return bounded
+
+    # Preserve small top-level metrics before detailed observations.
+    output: dict[str, Any] = {"_truncated": True}
+
+    ordered = sorted(
+        bounded.items(),
+        key=lambda pair: isinstance(pair[1], (dict, list, str)),
+    )
+
+    for key, value in ordered:
+        candidate = {**output, key: value}
+        if size(candidate) <= max_chars:
+            output = candidate
+            continue
+
+        if isinstance(value, list):
+            selected = []
+            for item in value:
+                candidate = {
+                    **output,
+                    key: [*selected, item],
+                }
+                if size(candidate) <= max_chars:
+                    selected.append(item)
+            if selected:
+                output[key] = selected
+
+    output["_truncated"] = True
+    return output
 
 
 def _extract_visible_parts(candidate: Any) -> tuple[list[Any], str]:

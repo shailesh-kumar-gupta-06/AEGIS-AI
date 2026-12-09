@@ -101,9 +101,10 @@ def detect_prompt_injection(value: str) -> bool:
 
 def neutralize_for_model(value: str, max_length: int = 320) -> tuple[str, bool, int]:
     """Sanitize, redact secrets, and neutralize prompt-injection patterns for Gemini input."""
-    cleaned = sanitize_text(value, max_length=max_length)
+    cleaned = sanitize_text(value, max_length=max(len(value) + 3, max_length))
     redacted, secret_hits = redact_sensitive_text(cleaned)
     flagged = detect_prompt_injection(redacted)
+    redacted = sanitize_text(redacted, max_length=max_length)
     if flagged:
         redacted = f"[UNTRUSTED_LOG_TEXT_FLAGGED_FOR_INJECTION: {redacted}]"
     return redacted, flagged, secret_hits

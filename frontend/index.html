@@ -240,7 +240,7 @@
                   <span id="risk-gauge-badge" class="badge badge-neutral">--</span>
                 </div>
                 <div class="chart-wrap chart-wrap-sm">
-                  <canvas id="risk-chart" width="380" height="190" aria-describedby="risk-chart-summary"></canvas>
+                  <canvas id="risk-chart" role="img" aria-label="Overall investigation risk score" width="380" height="190" aria-describedby="risk-chart-summary"></canvas>
                 </div>
                 <p id="risk-chart-summary" class="chart-sr-summary"></p>
               </article>
@@ -253,7 +253,7 @@
                   </div>
                 </div>
                 <div class="chart-wrap chart-wrap-sm">
-                  <canvas id="severity-chart" width="420" height="190" aria-describedby="severity-chart-summary"></canvas>
+                  <canvas id="severity-chart" role="img" aria-label="Incident severity distribution" width="420" height="190" aria-describedby="severity-chart-summary"></canvas>
                 </div>
                 <p id="severity-chart-summary" class="chart-sr-summary"></p>
               </article>
@@ -268,7 +268,7 @@
                 <span id="timeline-span-badge" class="mono-badge">--</span>
               </div>
               <div class="chart-wrap">
-                <canvas id="activity-chart" width="840" height="240" aria-describedby="activity-chart-summary"></canvas>
+                <canvas id="activity-chart" role="img" aria-label="Security event activity timeline" width="840" height="240" aria-describedby="activity-chart-summary"></canvas>
               </div>
               <p id="activity-chart-summary" class="chart-sr-summary"></p>
             </article>
@@ -333,7 +333,7 @@
                   <span class="mono-badge">CSV • JSON • LOG/TXT</span>
                 </div>
                 <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload security log file by clicking or dragging and dropping">
-                  <input id="file-input" type="file" accept=".csv,.json,.log,.txt" class="sr-only" />
+                  <input id="file-input" type="file" hidden tabindex="-1" accept=".csv,.json,.log,.txt" class="sr-only" />
                   <p class="dropzone-primary">Drop a <code>.csv</code>, <code>.json</code>, <code>.log</code>, or <code>.txt</code> file here, or <span class="accent-link">browse files</span></p>
                   <p id="selected-file-label" class="dropzone-meta">Maximum file size: 2 MB UTF-8 (up to 5,000 normalized events).</p>
                 </div>

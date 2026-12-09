@@ -1,0 +1,48 @@
+name: AEGIS AI Quality Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Validate Python syntax
+        run: python -m compileall -q app tests
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate JavaScript syntax
+        run: node --check frontend/app.js
+
+      - name: Run tests and coverage
+        run: |
+          python -m pytest \
+            --cov=app \
+            --cov-branch \
+            --cov-report=term-missing \
+            --cov-fail-under=84 \
+            -q
